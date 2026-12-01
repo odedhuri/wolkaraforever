@@ -26,8 +26,16 @@ env:
 jobs:
   ipa:
     name: Unsigned .ipa
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
+      - name: Select the newest installed Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
       - uses: actions/checkout@v5
         with:
           ref: ${{ env.TAG }}
